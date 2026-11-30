@@ -1,12 +1,25 @@
 import assert from "node:assert/strict";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
-import extension, { exitCode, tail } from "./index.ts";
+import extension, { exitCode, rexPath, tail } from "./index.ts";
 
 test("exitCode reads rex wait --json", () => {
   assert.equal(exitCode('{"exit_code":7,"error":"exit status 7"}\n'), 7);
   assert.equal(exitCode('{"exit_code":0}'), 0);
   assert.equal(exitCode(""), undefined);
   assert.equal(exitCode("not json"), undefined);
+});
+
+test("rexPath uses REX_BIN_DIR only when the CLI is really there", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "rex-bin-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  assert.equal(rexPath(""), "rex");
+  assert.equal(rexPath(dir), "rex");
+  const bin = join(dir, process.platform === "win32" ? "rex.exe" : "rex");
+  await writeFile(bin, "");
+  assert.equal(rexPath(dir), bin);
 });
 
 test("tail cleans and keeps the end", () => {

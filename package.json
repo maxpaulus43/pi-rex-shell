@@ -1,6 +1,6 @@
 {
     "name": "@maxpaulus/pi-rex-shell",
-    "version": "0.2.2",
+    "version": "0.2.3",
     "type": "module",
     "description": "Background shell jobs in Rex panes.",
     "license": "MIT",

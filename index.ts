@@ -1,11 +1,19 @@
 import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { stripVTControlCharacters } from "node:util";
 import { StringEnum } from "@earendil-works/pi-ai";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { MouseRegion, truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
 
-const REX = process.env.REX_BIN_DIR ? `${process.env.REX_BIN_DIR}/rex` : "rex";
+/** REX_BIN_DIR can hold only the server binaries, so use it just when a rex CLI is actually there; else let PATH resolve it. */
+export function rexPath(dir = process.env.REX_BIN_DIR) {
+  if (!dir) return "rex";
+  const names = process.platform === "win32" ? ["rex.exe", "rex.com", "rex"] : ["rex"];
+  return names.map((name) => join(dir, name)).find(existsSync) ?? "rex";
+}
+const REX = rexPath();
 const SHELL = "com.superlogical.terminal.shell";
 const OUTPUT_LIMIT = 32 * 1024;
 
